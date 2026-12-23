@@ -1,0 +1,24 @@
+name: Build Unsigned aDroid IPA
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o aDroid_iOS_v3.0.zip
+          brew install xcodegen
+          cd aDroid_iOS_v3.0
+          xcodegen generate
+          xcodebuild -project aDroid.xcodeproj -scheme aDroid -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p ../Payload
+          cp -r build/Build/Products/Release-iphoneos/aDroid.app ../Payload/
+          cd ..
+          zip -r aDroid.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aDroid-unsigned-ipa
+          path: aDroid.ipa
