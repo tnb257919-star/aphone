@@ -1,0 +1,21 @@
+workflows:
+  build-adroid-ipa:
+    name: Build Unsigned aDroid IPA
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build and package aDroid.ipa
+        script: |
+          set -e
+          unzip -o aDroid_iOS_v3.0.zip
+          brew install xcodegen
+          cd aDroid_iOS_v3.0
+          xcodegen generate
+          xcodebuild -project aDroid.xcodeproj -scheme aDroid -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build
+          mkdir -p ../Payload
+          cp -r build/Build/Products/Release-iphoneos/aDroid.app ../Payload/
+          cd ..
+          zip -r aDroid.ipa Payload
+    artifacts:
+      - aDroid.ipa
