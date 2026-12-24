@@ -9,6 +9,7 @@ workflows:
         script: |
           set -e
           unzip -o aDroid_iOS_v3.0.zip
+          sed -i '' 's/compression_decode_buffer(dstBase, dst.count,/compression_decode_buffer(dstBase, dstPtr.count,/' aDroid_iOS_v3.0/aDroid/Core/APKParser.swift
           brew install xcodegen
           cd aDroid_iOS_v3.0
           xcodegen generate
